@@ -39,6 +39,8 @@ namespace {
   static const std::string sValue_Var_Directory_Script( "var_directory_script" );
   static const std::string sValue_Var_Directory_Web(    "var_directory_web" );
 
+  static const std::string sValue_Emit_Prometheus( "emit_prometheus" );
+
   static const std::string sValue_Mqtt_Id(       "mqtt_id" );
   static const std::string sValue_Mqtt_Host(     "mqtt_host" );
   static const std::string sValue_Mqtt_UserName( "mqtt_username" );
@@ -81,6 +83,8 @@ bool Load( const std::string& sFileName, Values& values ) {
       ( sValue_Var_Directory_Script.c_str(), po::value<std::string>( &values.sDirScript )->default_value( "./script" ), "var directory script" )
       ( sValue_Var_Directory_Web.c_str(),    po::value<std::string>( &values.sDirWeb    )->default_value( "./web" ),    "var directory web" )
 
+      ( sValue_Emit_Prometheus.c_str(), po::value<bool>( &values.bEmitPrometheus )->default_value( true ), "emit prometheus values" )
+
       ( sValue_Mqtt_Id.c_str(),       po::value<std::string>( &values.mqtt.sId       )->default_value( "apparition"  ), "mqtt client id" )
       ( sValue_Mqtt_Host.c_str(),     po::value<std::string>( &values.mqtt.sHost     )->default_value( "localhost"   ), "mqtt host address or name" )
       ( sValue_Mqtt_UserName.c_str(), po::value<std::string>( &values.mqtt.sUserName )->default_value( "username"    ), "mqtt username" )
@@ -108,6 +112,8 @@ bool Load( const std::string& sFileName, Values& values ) {
       bOk &= parse<std::string>( sFileName, vm, sValue_Var_Directory_Log,    values.sDirLog );
       bOk &= parse<std::string>( sFileName, vm, sValue_Var_Directory_Script, values.sDirScript );
       bOk &= parse<std::string>( sFileName, vm, sValue_Var_Directory_Web,    values.sDirWeb );
+
+      bOk &= parse<bool>( sFileName, vm, sValue_Emit_Prometheus, values.bEmitPrometheus );
 
       bOk &= parse<std::string>( sFileName, vm, sValue_Mqtt_Id,       values.mqtt.sId );
       bOk &= parse<std::string>( sFileName, vm, sValue_Mqtt_Host,     values.mqtt.sHost );

@@ -296,7 +296,7 @@ AppApparition::AppApparition( const config::Values& settings )
             // Event Process:  send changes to prometheus
             if ( sensor.pGauge ) {
               if ( std::holds_alternative<double>( vt.value ) ) {
-                sensor.pGauge->Set( std::get<double>( vt.value ) );
+                sensor.pGauge->Set( std::get<double>( vt.value ) ); // implicitly converted to double?
               }
               else {
                 if ( std::holds_alternative<int64_t>( vt.value ) ) {
@@ -305,7 +305,7 @@ AppApparition::AppApparition( const config::Values& settings )
                 else {
                   if ( std::holds_alternative<bool>( vt.value ) ) {
                     const bool value( std::get<bool>( vt.value ) );
-                    sensor.pGauge->Set( (int64_t) (value ? 1 : 0 ) );
+                    sensor.pGauge->Set( (int64_t) (value ? 1 : 0 ) ); // implicitly converted to double?
                   }
                 }
               }
@@ -508,7 +508,8 @@ AppApparition::AppApparition( const config::Values& settings )
     } );
 
   m_lua.Set_SensorRegisterAdd(
-    [this]( const std::string_view& device_name
+    [this,bEmitPrometheus=settings.bEmitPrometheus]
+          ( const std::string_view& device_name
           , const std::string_view& unique_name
           , const std::string_view& display_name
           , const std::string_view& units
@@ -569,7 +570,7 @@ AppApparition::AppApparition( const config::Values& settings )
             sensor.RefInc( Reference::c_AsOwner );
           }
 
-          if ( bStatus ) {
+          if ( bStatus && bEmitPrometheus ) {
             if ( nullptr == sensor.pFamily ) { // not yet registered
               try {
                 //BOOST_LOG_TRIVIAL(trace)

@@ -49,6 +49,8 @@ struct Values {
   std::string sDirScript;
   std::string sDirWeb;
 
+  bool bEmitPrometheus;
+
   Telegram telegram;
   ou::mqtt::Config mqtt;
 
