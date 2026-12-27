@@ -19,7 +19,6 @@
  * Created: February 3, 2024 14:42:24
  */
 
-#include <vector>
 #include <fstream>
 #include <exception>
 

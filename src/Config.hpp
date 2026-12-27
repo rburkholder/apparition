@@ -29,6 +29,7 @@
 #pragma once
 
 #include <string>
+#include <cstdint>
 
 #include <ou/mqtt/config.hpp>
 
