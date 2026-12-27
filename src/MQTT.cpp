@@ -39,7 +39,20 @@ void MQTT::Connect( void* context, fSuccess_t&& fSuccess, fFailure_t&& fFailure 
 
   mapConnection_t::iterator iterConnection = m_mapConnection.find( context );
   if ( m_mapConnection.end() == iterConnection ) {
-    const std::string sClientId = m_settings.sHost + '-' + boost::lexical_cast<std::string>( m_nConnection++ );
+    std::string sClientId;
+    if ( m_settings.sId.empty() ) {
+      char szHostName[ HOST_NAME_MAX + 1 ];
+      int result = gethostname( szHostName, HOST_NAME_MAX + 1 );
+      if ( 0 != result ) {
+        printf( "failure with gethostname\n" );
+        exit( EXIT_FAILURE );
+      }
+      sClientId = std::string( szHostName ) + '-' + boost::lexical_cast<std::string>( ++m_nConnection );
+    }
+    else {
+      sClientId = m_settings.sId + '-' + boost::lexical_cast<std::string>( ++m_nConnection );
+    }
+
     pMQTT_t pMQTT
       = std::make_unique<ou::Mqtt>( m_settings, sClientId );
     auto result = m_mapConnection.emplace( mapConnection_t::value_type( context, std::move( pMQTT ) ) );
