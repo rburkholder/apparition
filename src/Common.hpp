@@ -31,7 +31,7 @@
 
 #include <boost/date_time/posix_time/ptime.hpp>
 
-#include "PrometheusClient.hpp"
+#include <prometheus/gauge.h>
 
 class Reference {
 public:

@@ -29,6 +29,7 @@
 #include "ScriptLua.hpp"
 #include "ConfigYaml.hpp"
 #include "LuaModule.hpp"
+#include "PrometheusClient.hpp"
 
 class MQTT; // TODO: use the common mqtt client
 class FileNotify;
