@@ -56,6 +56,6 @@ struct Values {
 
 };
 
-bool Load( const std::string& sFileName, Values& );
+bool Load( const std::string& sFileName, Values&, int argc, char* argv[] );
 
 } // namespace config

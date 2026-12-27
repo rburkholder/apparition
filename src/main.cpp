@@ -36,29 +36,31 @@ int main( int argc, char* argv[] ) {
 
   static const std::string c_sConfigFilename( "apparition.cfg" );
 
-  std::cout << "apparition - (C)2023-2024 One Unified Net Limited" << std::endl;
+  std::cout << "(C)2023-2027 One Unified Net Limited" << std::endl;
+
+  char szHostName[ HOST_NAME_MAX + 1 ];
+  int result = gethostname( szHostName, HOST_NAME_MAX + 1 );
+  if ( 0 != result ) {
+    printf( "failure with gethostname\n" );
+    exit( EXIT_FAILURE );
+  }
+  //std::cout << "application " << argv[0] << " hostname: " << szHostName << std::endl; // TODO: move outside to generic location
 
   config::Values settings;
 
-  if ( Load( c_sConfigFilename, settings ) ) {
+  if ( Load( c_sConfigFilename, settings, argc, argv ) ) {
   }
   else {
+    return EXIT_SUCCESS;
+  }
+
+  if ( false ) {
     if ( 4 != argc ) {
       std::cerr << "error: wrong number of parameters" << std::endl;
       std::cerr << "  apparition <mqtt address> <mqtt username> <mqtt password>" << std::endl;
       return EXIT_FAILURE;
     }
     else {
-
-      char szHostName[ HOST_NAME_MAX + 1 ];
-      int result = gethostname( szHostName, HOST_NAME_MAX + 1 );
-      if ( 0 != result ) {
-        printf( "failure with gethostname\n" );
-        exit( EXIT_FAILURE );
-      }
-
-      std::cout << "application " << argv[0] << " hostname: " << szHostName << std::endl; // TODO: move outside to generic location
-
       settings.mqtt.sId = szHostName;
       settings.mqtt.sHost = argv[ 1 ];
       settings.mqtt.sUserName = argv[ 2 ];

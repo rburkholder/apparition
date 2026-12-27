@@ -20,6 +20,7 @@
  */
 
 #include <fstream>
+#include <iostream>
 #include <exception>
 
 #include <boost/log/trivial.hpp>
@@ -30,7 +31,9 @@ namespace po = boost::program_options;
 #include "Config.hpp"
 
 namespace {
-  static const std::string c_sDescription( "apparition config file" );
+  static const std::string c_sDescription( "apparition configuration" );
+
+  static const std::string sValue_Help( "help" );
 
   static const std::string sValue_Var_Directory_Config( "var_directory_config" );
   static const std::string sValue_Var_Directory_Etc(    "var_directory_etc" );
@@ -67,14 +70,16 @@ namespace {
 
 namespace config {
 
-bool Load( const std::string& sFileName, Values& values ) {
+bool Load( const std::string& sFileName, Values& values, int argc, char* argv[] ) {
 
   bool bOk( true );
+  po::variables_map vm;
+  po::options_description config( c_sDescription );
 
   try {
 
-    po::options_description config( c_sDescription );
     config.add_options()
+      ( sValue_Help.c_str(), "help message" )
 
       ( sValue_Var_Directory_Config.c_str(), po::value<std::string>( &values.sDirConfig )->default_value( "./config" ), "var directory config" )
       ( sValue_Var_Directory_Etc.c_str(),    po::value<std::string>( &values.sDirEtc    )->default_value( "./etc" ),    "var directory etc" )
@@ -94,41 +99,51 @@ bool Load( const std::string& sFileName, Values& values ) {
       ( sValue_Telegram_Token.c_str(),  po::value<std::string>( &values.telegram.sToken )->default_value( "" ), "telegram token" )
       ( sValue_Telegram_ChatId.c_str(), po::value<uint64_t>(    &values.telegram.idChat )->default_value( 0 ),  "telegram chat id" )
       ;
-    po::variables_map vm;
-    //po::store( po::parse_command_line( argc, argv, config ), vm );
+
+    po::store( po::parse_command_line( argc, argv, config ), vm );
 
     std::ifstream ifs( sFileName.c_str() );
-
     if ( !ifs ) {
-      BOOST_LOG_TRIVIAL(error) << c_sDescription << " '" << sFileName << "' does not exist";
-      bOk = false;
+      BOOST_LOG_TRIVIAL(warning) << c_sDescription << " '" << sFileName << "' does not exist";
+      //bOk = false;
     }
     else {
       po::store( po::parse_config_file( ifs, config), vm );
-
-      bOk &= parse<std::string>( sFileName, vm, sValue_Var_Directory_Config, values.sDirConfig );
-      bOk &= parse<std::string>( sFileName, vm, sValue_Var_Directory_Etc,    values.sDirEtc );
-      bOk &= parse<std::string>( sFileName, vm, sValue_Var_Directory_Lib,    values.sDirLib );
-      bOk &= parse<std::string>( sFileName, vm, sValue_Var_Directory_Log,    values.sDirLog );
-      bOk &= parse<std::string>( sFileName, vm, sValue_Var_Directory_Script, values.sDirScript );
-      bOk &= parse<std::string>( sFileName, vm, sValue_Var_Directory_Web,    values.sDirWeb );
-
-      bOk &= parse<bool>( sFileName, vm, sValue_Emit_Prometheus, values.bEmitPrometheus );
-
-      bOk &= parse<std::string>( sFileName, vm, sValue_Mqtt_Id,       values.mqtt.sId );
-      bOk &= parse<std::string>( sFileName, vm, sValue_Mqtt_Host,     values.mqtt.sHost );
-      bOk &= parse<std::string>( sFileName, vm, sValue_Mqtt_UserName, values.mqtt.sUserName );
-      bOk &= parse<std::string>( sFileName, vm, sValue_Mqtt_Password, values.mqtt.sPassword );
-      bOk &= parse<std::string>( sFileName, vm, sValue_Mqtt_Topic,    values.mqtt.sTopic );
-
-      bOk &= parse<std::string>( sFileName, vm, sValue_Telegram_Token, values.telegram.sToken );
-      bOk &= parse<uint64_t>( sFileName, vm, sValue_Telegram_ChatId,   values.telegram.idChat );
     }
 
   }
   catch( std::exception& e ) {
     BOOST_LOG_TRIVIAL(error) << sFileName << " parse error: " << e.what();
     bOk = false;
+  }
+
+  if ( vm.count( sValue_Help ) ) {
+    std::cout << config << std::endl;
+    bOk = false;
+  }
+
+  if ( bOk ) {
+    bOk &= parse<std::string>( sFileName, vm, sValue_Var_Directory_Config, values.sDirConfig );
+    bOk &= parse<std::string>( sFileName, vm, sValue_Var_Directory_Etc,    values.sDirEtc );
+    bOk &= parse<std::string>( sFileName, vm, sValue_Var_Directory_Lib,    values.sDirLib );
+    bOk &= parse<std::string>( sFileName, vm, sValue_Var_Directory_Log,    values.sDirLog );
+    bOk &= parse<std::string>( sFileName, vm, sValue_Var_Directory_Script, values.sDirScript );
+    bOk &= parse<std::string>( sFileName, vm, sValue_Var_Directory_Web,    values.sDirWeb );
+
+    bOk &= parse<bool>( sFileName, vm, sValue_Emit_Prometheus, values.bEmitPrometheus );
+
+    bOk &= parse<std::string>( sFileName, vm, sValue_Mqtt_Id,       values.mqtt.sId );
+    bOk &= parse<std::string>( sFileName, vm, sValue_Mqtt_Host,     values.mqtt.sHost );
+    bOk &= parse<std::string>( sFileName, vm, sValue_Mqtt_UserName, values.mqtt.sUserName );
+    bOk &= parse<std::string>( sFileName, vm, sValue_Mqtt_Password, values.mqtt.sPassword );
+    bOk &= parse<std::string>( sFileName, vm, sValue_Mqtt_Topic,    values.mqtt.sTopic );
+
+    bOk &= parse<std::string>( sFileName, vm, sValue_Telegram_Token, values.telegram.sToken );
+    bOk &= parse<uint64_t>( sFileName, vm, sValue_Telegram_ChatId,   values.telegram.idChat );
+  }
+
+  if ( bOk ) {
+    po::notify( vm );
   }
 
   return bOk;
