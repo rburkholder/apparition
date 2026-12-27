@@ -43,11 +43,11 @@ public:
   PrometheusClient();
   ~PrometheusClient();
 
-  prometheus::Family<prometheus::Counter>& AddSensor_Counter( const std::string& sName );
-  prometheus::Family<prometheus::Gauge>& AddSensor_Gauge( const std::string& sName );
+  prometheus::Family<prometheus::Counter>&   AddSensor_Counter( const std::string& sName );
+  prometheus::Family<prometheus::Gauge>&     AddSensor_Gauge( const std::string& sName );
   prometheus::Family<prometheus::Histogram>& AddSensor_Histogram( const std::string& sName );
-  prometheus::Family<prometheus::Summary>& AddSensor_Summary( const std::string& sName );
-  prometheus::Family<prometheus::Info>& AddSensor_Info( const std::string& sName );
+  prometheus::Family<prometheus::Summary>&   AddSensor_Summary( const std::string& sName );
+  prometheus::Family<prometheus::Info>&      AddSensor_Info( const std::string& sName );
 
   template<typename Family>
   void RemoveFamily( Family& family ) {
