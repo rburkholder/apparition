@@ -23,8 +23,8 @@ set(
     ConfigYaml.hpp
     Dashboard.hpp
     DashboardFactory.hpp
-#    ExportToLua.hpp
     FileNotify.hpp
+    HMI.hpp
     Lua.hpp
     LuaModule.hpp
     MQTT.hpp
@@ -41,8 +41,8 @@ set(
     ConfigYaml.cpp
     Dashboard.cpp
     DashboardFactory.cpp
-#    ExportToLua.cpp
     FileNotify.cpp
+    HMI.cpp
     Lua.cpp
     LuaModule.cpp
     main.cpp
