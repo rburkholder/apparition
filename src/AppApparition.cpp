@@ -350,7 +350,7 @@ AppApparition::AppApparition( const config::Values& settings )
       const Device& device( iterDevice->second );
       const std::string sDeviceLabel( sDevice + " - " + device.sDisplayName );
       m_pWebServer->postAll(
-        [sDeviceLabel_=std::move( sDeviceLabel ), sNow_=std::move(sNow.str()), vValue_ = std::move( vValue_ )](){
+        [sNow_=std::move(sNow.str()), sDeviceLabel_=std::move( sDeviceLabel ), vValue_ = std::move( vValue_ )](){
           Wt::WApplication* app = Wt::WApplication::instance();
           Dashboard* pDashboard = dynamic_cast<Dashboard*>( app );
           std::string formatted;
