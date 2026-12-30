@@ -25,12 +25,13 @@
 
 #include <Wt/WApplication.h>
 
-class WebServer;
 namespace Wt {
   class WText;
   class WEnvironment;
   class WContainerWidget;
 }
+
+class WebServer;
 
 class Dashboard: public Wt::WApplication {
 public:
@@ -41,7 +42,8 @@ public:
     const std::string& now,
     const std::string& device,
     const std::string& sensor,
-    const std::string& value );
+    const std::string& value
+  );
 protected:
   virtual void initialize(); // Initializes the application, post-construction.
   virtual void finalize(); // Finalizes the application, pre-destruction.
