@@ -18,11 +18,10 @@ local json = cjson.new()
 local extraction = assert( loadfile( "lib/lua/extract.lua" ) )
 extraction() -- https://www.corsix.org/content/common-lua-pitfall-loading-code
 
-local device_id = "viessmann"
-local display_name = "viessmann"
+local device_id = "b1he"
+local display_name = "viessmann boiler"
 
 local mqtt_subscribe_topic = 'viessmann/#'
--- local mqtt_subscribe_topic = 'viessmann/3284872/0/heating/#'
 
 --
 -- parse value composition
