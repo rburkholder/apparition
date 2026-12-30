@@ -19,7 +19,6 @@
  * Created: 2023/06/18 20:13:01
  */
 
-//#include <unistd.h>
 #include <bits/local_lim.h>
 
 #include <cassert>
@@ -38,7 +37,6 @@ int main( int argc, char* argv[] ) {
 
   std::cout << "(C)2023-2027 One Unified Net Limited" << std::endl;
 
-
   config::Values settings;
 
   if ( Load( c_sConfigFilename, settings, argc, argv ) ) {
@@ -54,13 +52,14 @@ int main( int argc, char* argv[] ) {
     = std::make_unique<boost::asio::executor_work_guard<boost::asio::io_context::executor_type> >( boost::asio::make_work_guard( m_context) );
 
   // https://www.boost.org/doc/libs/1_79_0/doc/html/boost_asio/reference/signal_set.html
-  boost::asio::signal_set signals( m_context, SIGINT ); // SIGINT is called '^C'
-  //signals.add( SIGKILL ); // not allowed here
-  signals.add( SIGHUP ); // use this as a config change?
-  //signals.add( SIGINFO ); // control T - doesn't exist on linux
+  boost::asio::signal_set signals( m_context );
+  signals.add( SIGINT ); // SIGINT is called '^C'
   signals.add( SIGTERM );
   signals.add( SIGQUIT );
   signals.add( SIGABRT );
+  signals.add( SIGHUP ); // use this as a config change?
+  //signals.add( SIGKILL ); // not allowed here
+  //signals.add( SIGINFO ); // control T - doesn't exist on linux
 
   using fSignals_t = std::function<void(const boost::system::error_code&, int)>;
   fSignals_t fSignals =
