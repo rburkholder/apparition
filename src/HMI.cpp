@@ -21,6 +21,10 @@
 
 #include "HMI.hpp"
 
-HMI::HMI() {}
+namespace asio = boost::asio; // from <boost/asio/context.hpp>
+
+HMI::HMI( asio::io_context& ioc )
+: m_ioc( ioc )
+{}
 
 HMI::~HMI() {}

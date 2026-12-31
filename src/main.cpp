@@ -22,24 +22,43 @@
 #include <bits/local_lim.h>
 
 #include <cassert>
+#include <fstream>
 #include <iostream>
 
+#include <boost/log/trivial.hpp>
+
+#include <boost/archive/text_oarchive.hpp>
+#include <boost/archive/text_iarchive.hpp>
+
+#include <boost/asio/ssl.hpp>
+#include <boost/asio/io_context.hpp>
 #include <boost/asio/signal_set.hpp>
 #include <boost/asio/execution/context.hpp>
 #include <boost/asio/executor_work_guard.hpp>
 
+#include <ou/anomalon/listen.hpp>
+#include <ou/anomalon/task_group.hpp>
+//#include <ou/anomalon/handle_methods_lua.hpp>
+#include <ou/anomalon/handle_signals.hpp>
+
+#include "HMI.hpp"
 #include "Config.hpp"
 #include "AppApparition.hpp"
 
+namespace asio = boost::asio; // from <boost/asio/context.hpp>
+namespace ssl  = asio::ssl;   // from <boost/asio/ssl.hpp>
+
 int main( int argc, char* argv[] ) {
 
-  static const std::string c_sConfigFilename( "apparition.cfg" );
+  static const std::string c_AppName( "apparition" );
+  static const std::string c_sConfigFileName( c_AppName + ".cfg" );
+  static const std::string c_sStateFileName( c_AppName + ".state" );
 
   std::cout << "(C)2023-2027 One Unified Net Limited" << std::endl;
 
   config::Values settings;
 
-  if ( Load( c_sConfigFilename, settings, argc, argv ) ) {
+  if ( Load( c_sConfigFileName, settings, argc, argv ) ) {
   }
   else {
     return EXIT_SUCCESS;
@@ -47,12 +66,45 @@ int main( int argc, char* argv[] ) {
 
   AppApparition app( settings );
 
-  boost::asio::io_context m_context;
-  std::unique_ptr<boost::asio::executor_work_guard<boost::asio::io_context::executor_type> > pWork
-    = std::make_unique<boost::asio::executor_work_guard<boost::asio::io_context::executor_type> >( boost::asio::make_work_guard( m_context) );
+  // The SSL context is required, and holds certificates
+  // 1. Initialize with the generic 'tls' method (enables all TLS versions supported by OpenSSL)
+  ssl::context ssl_ctx{ ssl::context::tls };
+
+  // 2. Clear options to make sure no defaults are conflicting
+  ssl_ctx.clear_options( 0 );
+
+  // 3. Explicitly disable older protocols, leaving only TLSv1.2 and TLSv1.3 active
+  ssl_ctx.set_options(
+      ssl::context::default_workarounds
+    | ssl::context::no_sslv2
+    | ssl::context::no_sslv3
+    | ssl::context::no_tlsv1
+    | ssl::context::no_tlsv1_1
+  );
+
+  asio::io_context m_ioc;
+  std::unique_ptr<asio::executor_work_guard<asio::io_context::executor_type> > pWork
+    = std::make_unique<asio::executor_work_guard<asio::io_context::executor_type>>( asio::make_work_guard( m_ioc) );
+
+  HMI hmi( m_ioc );
+
+  try {
+    BOOST_LOG_TRIVIAL(info) << "loading config ...";
+    std::ifstream ifs( c_sStateFileName );
+    boost::archive::text_iarchive ia(ifs);
+    ia & hmi;
+    BOOST_LOG_TRIVIAL(info) << "loading done";
+  }
+  catch( const std::runtime_error& e ) {
+    BOOST_LOG_TRIVIAL(error) << "load exception " << e.what();
+  }
+  catch(...) {
+    BOOST_LOG_TRIVIAL(error) << "load exception (generic)";
+  }
+
 
   // https://www.boost.org/doc/libs/1_79_0/doc/html/boost_asio/reference/signal_set.html
-  boost::asio::signal_set signals( m_context );
+  asio::signal_set signals( m_ioc );
   signals.add( SIGINT ); // SIGINT is called '^C'
   signals.add( SIGTERM );
   signals.add( SIGQUIT );
@@ -110,9 +162,45 @@ int main( int argc, char* argv[] ) {
 
   signals.async_wait( fSignals );
 
+  // Start Web Server
+  task_group task_group{ m_ioc.get_executor() };
+
+  auto const anomalon_address  = asio::ip::make_address( settings.sAnomalonAddress );
+  auto const anomalon_endpoint = asio::ip::tcp::endpoint{ anomalon_address, settings.nAnomalonPort };
+
+  // Create and launch a listening coroutine
+  asio::co_spawn(
+    asio::make_strand( m_ioc ),  // the strand can be removed to allow access to all threads
+    listen( task_group, ssl_ctx, anomalon_endpoint, settings.sDirWeb ),
+    task_group.adapt(
+      []( std::exception_ptr e ) {
+        if( e ) {
+          try {
+            std::rethrow_exception(e);
+          }
+          catch ( std::exception& e ) {
+            BOOST_LOG_TRIVIAL(error) << "Error in listener: " << e.what();
+          }
+        }
+      })
+    );
+
+  // Create and launch a signal handler coroutine
+  asio::co_spawn(
+    asio::make_strand( m_ioc ),
+    handle_signals( task_group ),
+    asio::detached
+  );
+
   std::cout << "ctrl-c to end" << std::endl;
 
-  m_context.run();
+  m_ioc.run();
+
+  BOOST_LOG_TRIVIAL(info) << "saving Config ...";
+  std::ofstream ofs( c_sStateFileName );
+  boost::archive::text_oarchive oa(ofs);
+  oa & hmi;
+  BOOST_LOG_TRIVIAL(info) << "saving done";
 
   return EXIT_SUCCESS;
 

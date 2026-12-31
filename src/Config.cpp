@@ -44,6 +44,9 @@ namespace {
 
   static const std::string sValue_Emit_Prometheus( "emit_prometheus" );
 
+  static const std::string sValue_Anomalon_Port(    "anomalon_port" );
+  static const std::string sValue_Anomalon_Address( "anomalon_address" );
+
   static const std::string sValue_Mqtt_Id(       "mqtt_id" );
   static const std::string sValue_Mqtt_Host(     "mqtt_host" );
   static const std::string sValue_Mqtt_UserName( "mqtt_username" );
@@ -90,6 +93,9 @@ bool Load( const std::string& sFileName, Values& values, int argc, char* argv[] 
 
       ( sValue_Emit_Prometheus.c_str(), po::value<bool>( &values.bEmitPrometheus )->default_value( true ), "emit prometheus values" )
 
+      ( sValue_Anomalon_Port.c_str(), po::value<uint16_t>( &values.nAnomalonPort )->default_value( 8087 ), "anomalon listen port" )
+      ( sValue_Anomalon_Address.c_str(), po::value<std::string>( &values.sAnomalonAddress )->default_value( "127.0.0.1" ), "anomalon listen address" )
+
       ( sValue_Mqtt_Id.c_str(),       po::value<std::string>( &values.mqtt.sId       )->default_value( "apparition"  ), "mqtt client id" )
       ( sValue_Mqtt_Host.c_str(),     po::value<std::string>( &values.mqtt.sHost     )->default_value( "localhost"   ), "mqtt host address or name" )
       ( sValue_Mqtt_UserName.c_str(), po::value<std::string>( &values.mqtt.sUserName )->default_value( "username"    ), "mqtt username" )
@@ -131,6 +137,9 @@ bool Load( const std::string& sFileName, Values& values, int argc, char* argv[] 
     bOk &= parse<std::string>( sFileName, vm, sValue_Var_Directory_Web,    values.sDirWeb );
 
     bOk &= parse<bool>( sFileName, vm, sValue_Emit_Prometheus, values.bEmitPrometheus );
+
+    bOk &= parse<uint16_t>( sFileName, vm, sValue_Anomalon_Port, values.nAnomalonPort );
+    bOk &= parse<std::string>( sFileName, vm, sValue_Anomalon_Address, values.sAnomalonAddress );
 
     bOk &= parse<std::string>( sFileName, vm, sValue_Mqtt_Id,       values.mqtt.sId );
     bOk &= parse<std::string>( sFileName, vm, sValue_Mqtt_Host,     values.mqtt.sHost );

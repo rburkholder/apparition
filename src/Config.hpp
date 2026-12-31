@@ -51,6 +51,9 @@ struct Values {
 
   bool bEmitPrometheus;
 
+  uint16_t    nAnomalonPort;
+  std::string sAnomalonAddress;
+
   Telegram telegram;
   ou::mqtt::Config mqtt;
 

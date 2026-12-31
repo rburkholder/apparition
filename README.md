@@ -44,7 +44,7 @@ On the immediate todo list:
 * add time-of-day and recurring events
 
 Order of install:
-* build https://github.com/rburkholder/repertory for MQTT
+* build https://github.com/rburkholder/repertory for MQTT, Rest, Anomalon
   * uses [libs-build](https://github.com/rburkholder/libs-build)
   * includes build of [C++ library: boost](docs/boost.md) for asio, datetime, fusion, spirit
 * install packages:
@@ -71,13 +71,11 @@ Proposed tooling:
     * [beast](https://www.boost.org/doc/libs/1_82_0/libs/beast/doc/html/index.html) - REST, WebSocket
   * [jwt-cpp](https://thalhammer.github.io/jwt-cpp/), [cpp-jwt](https://github.com/arun11299/cpp-jwt) - consideration for javascript websocket tokens
   * [paho mqtt](https://github.com/eclipse/paho.mqtt.c) - simplified installation via Debian package repository
-  * [wt](https://www.webtoolkit.eu/wt) - server side REST/UI
   * [yaml](https://github.com/jbeder/yaml-cpp) - YAML in/out for config files
     * [installation notes](docs/yaml-cpp.md)
     * [tutorial](https://github.com/jbeder/yaml-cpp/wiki/Tutorial)
     * [blog entry](https://www.fatalerrors.org/a/c-read-and-write-yaml-configuration-file.html)
-  * Candidate embedded scripting language:
-    * [Duktape](https://duktape.org/guide.html) - embeddable ECMAScript® engine with a focus on portability and compact footprint
+  * embedded scripting language:
     * [LuaJIT](https://luajit.org/) - Just-In-Time Compiler for Lua - currently in trials
 * [Bootstrap](https://getbootstrap.com/) - web page dynamics
 * [Node-RED](https://nodered.org/) - visual event editor, used in addition to the embedded scripting language

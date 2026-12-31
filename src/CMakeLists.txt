@@ -11,7 +11,7 @@ set(Boost_USE_MULTITHREADED ON)
 set(BOOST_USE_STATIC_RUNTIME OFF)
 set(BOOST_INCLUDEDIR "/usr/local/include/boost")
 
-find_package(Boost ${TF_BOOST_VERSION} REQUIRED COMPONENTS program_options system date_time filesystem serialization regex log log_setup json)
+find_package(Boost ${TF_BOOST_VERSION} REQUIRED COMPONENTS program_options system date_time filesystem serialization regex log log_setup json url)
 
 #message("boost lib: ${Boost_LIBRARIES}")
 
@@ -75,9 +75,10 @@ target_link_libraries(
     pthread
     yaml-cpp
     luajit-5.1
-    libou_mqtt.a
+    ou_anomalon.a
+    ou_rest.a
+    ou_mqtt.a
     paho-mqtt3c.a
-    libou_rest.a
     fmt
     prometheus-cpp-core
     prometheus-cpp-pull
