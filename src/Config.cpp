@@ -123,12 +123,10 @@ bool Load( const std::string& sFileName, Values& values, int argc, char* argv[] 
     bOk = false;
   }
 
-  if ( vm.count( sValue_Help ) ) {
+  if ( !bOk || vm.count( sValue_Help ) ) {
     std::cout << config << std::endl;
-    bOk = false;
   }
-
-  if ( bOk ) {
+  else {
     bOk &= parse<std::string>( sFileName, vm, sValue_Var_Directory_Config, values.sDirConfig );
     bOk &= parse<std::string>( sFileName, vm, sValue_Var_Directory_Etc,    values.sDirEtc );
     bOk &= parse<std::string>( sFileName, vm, sValue_Var_Directory_Lib,    values.sDirLib );
